@@ -22,6 +22,7 @@ $router->add('POST', 'de/filieres/creer',           'ReferentielController', 'cr
 $router->add('POST', 'de/niveaux/creer',            'ReferentielController', 'creerNiveau');
 $router->add('POST', 'de/centres/creer',            'ReferentielController', 'creerCentre');
 $router->add('POST', 'de/annees/creer',             'ReferentielController', 'creerAnnee');
+$router->add('POST', 'de/annees/supprimer/{id}',    'ReferentielController', 'supprimerAnnee');
 $router->add('POST', 'de/filieres/supprimer/{id}',  'ReferentielController', 'supprimerFiliere');
 $router->add('POST', 'de/niveaux/supprimer/{id}',   'ReferentielController', 'supprimerNiveau');
 $router->add('POST', 'de/centres/supprimer/{id}',   'ReferentielController', 'supprimerCentre');
@@ -50,6 +51,7 @@ $router->add('GET',  'catalogue/memoire/{id}',      'CatalogueController',   'de
 
 // PDF proxy
 $router->add('GET',  'pdf/{id}',                    'PdfController',         'servir');
+$router->add('GET',  'pdf/raw/{id}',                'PdfController',         'raw');
 
 // Interactions AJAX
 $router->add('POST', 'like/{id}',                   'LikeController',        'toggle');
