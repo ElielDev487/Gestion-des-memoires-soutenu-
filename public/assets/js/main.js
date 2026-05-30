@@ -134,4 +134,100 @@ document.addEventListener('DOMContentLoaded', function () {
 		profSearch.value           = '';
 	};
 
+
+	// ── Toggle like ────────────────────────────────────────────────
+	// Appelle POST /like/{id} et met à jour le bouton + compteur
+	window.toggleLike = function (id_memoire) {
+		const btn   = document.getElementById('like-btn');
+		const count = document.getElementById('like-count');
+
+		fetch(BASE_URL + '/like/' + id_memoire, { method: 'POST' })
+			.then(function (r) { return r.json(); })
+			.then(function (data) {
+				count.textContent = data.count;
+
+				if (data.liked) {
+					btn.classList.add('liked');
+					btn.querySelector('i').className = 'fa-solid fa-heart';
+				} else {
+					btn.classList.remove('liked');
+					btn.querySelector('i').className = 'fa-regular fa-heart';
+				}
+			});
+	};
+
+	// ── Compteur de caractères commentaire ────────────────────────
+	const commentInput = document.getElementById('comment-input');
+	const charCount    = document.getElementById('char-count');
+
+	if (commentInput) {
+		commentInput.addEventListener('input', function () {
+			const len = this.value.length;
+			charCount.textContent = len + ' / 1000';
+			charCount.style.color = len > 900 ? 'var(--red)' : 'var(--gray)';
+		});
+	}
+
+	// ── Ajouter un commentaire ─────────────────────────────────────
+	// Appelle POST /commentaire/{id} et ajoute le commentaire dynamiquement
+	window.submitComment = function (id_memoire) {
+		const input   = document.getElementById('comment-input');
+		const contenu = input.value.trim();
+
+		if (!contenu) return;
+
+		// Désactiver le bouton pendant l'envoi
+		const btn = document.querySelector('[onclick*="submitComment"]');
+		btn.disabled = true;
+
+		const formData = new FormData();
+		formData.append('contenu', contenu);
+
+		fetch(BASE_URL + '/commentaire/' + id_memoire, {
+			method: 'POST',
+			body: formData,
+		})
+			.then(function (r) { return r.json(); })
+			.then(function (data) {
+				if (data.error) {
+					alert(data.error);
+					btn.disabled = false;
+					return;
+				}
+
+				// Supprimer le message "aucun commentaire"
+				const noMsg = document.getElementById('no-comments-msg');
+				if (noMsg) noMsg.remove();
+
+				// Construire le HTML du nouveau commentaire
+				const c   = data.commentaire;
+				const div = document.createElement('div');
+				div.className = 'comment-item';
+				div.innerHTML = `
+					<div class="comment-avatar">${c.email.charAt(0).toUpperCase()}</div>
+					<div class="comment-content">
+						<div class="comment-meta">
+							<strong>${c.email}</strong>
+							<span class="badge badge-gray">${c.role}</span>
+							<span class="comment-date">${c.date_commentaire}</span>
+						</div>
+						<p>${c.contenu}</p>
+					</div>
+				`;
+
+				// Insérer en haut de la liste
+				const list = document.getElementById('comments-list');
+				list.insertBefore(div, list.firstChild);
+
+				// Mettre à jour le compteur
+				const countBadge = document.getElementById('comment-count');
+				countBadge.textContent = parseInt(countBadge.textContent) + 1;
+
+				// Vider le champ
+				input.value = '';
+				charCount.textContent = '0 / 1000';
+				btn.disabled = false;
+			});
+	};
+
 });
