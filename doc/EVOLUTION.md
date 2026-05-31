@@ -14,251 +14,322 @@
 
 ## 📋 PHASES DU PROJET
 
-### **PHASE 1 : Archivage et Consultation (Priorité)**
+### **PHASE 1 : Archivage et Consultation ✅ TERMINÉE**
 Rendre accessible le catalogue des anciens mémoires archivés par le DE.
 
 1. ✅ **feat: initialisation** — Infrastructure MVC + BD
 2. ✅ **feat: authentification** — Login + layouts + dashboard admin
-3. ✅ **feat(admin): stats & utilisateurs** — Admin dashboard + search
-4. ✅ **feat(archivage): upload sécurisé des anciens mémoires** — DE archivage
-5. ➜ **feat(catalogue): liste & détail mémoires publiés + recherche avancée**
-6. ➜ **feat(gestion-etudiants): création, inscription, passage diplômé**
-7. ➜ **feat(interactions): likes & commentaires AJAX**
-8. ➜ **feat(pdf-securise): lecteur PDF.js + proxy sécurisé**
+3. ✅ **feat(admin)** — Dashboard stats + liste utilisateurs
+4. ✅ **feat(archivage)** — Archivage anciens mémoires + upload PDF sécurisé
+5. ✅ **feat(catalogue)** — Liste + recherche + filtres + détail + likes + commentaires
+6. ✅ **feat(pdf-securise)** — Lecteur PDF.js + proxy PHP + blocage copie
+7. ✅ **feat(referentiel)** — Filières, niveaux, centres, années académiques
+8. ✅ **feat(gestion-etudiants)** — Création + inscription + passage diplômé + dashboard étudiant
+9. ✅ **feat(gestion-professeurs)** — Création + liste professeurs
 
-### **PHASE 2 : Soumission Étudiante (Après Phase 1)**
+### **PHASE 2 : Soumission Étudiante (En cours)**
 Permettre aux étudiants diplômés de soumettre leurs mémoires.
 
-9. ⏳ **feat(soumission-etudiant): formulaire + stockage + attente validation**
-10. ⏳ **feat(validation-professeur): dashboard prof + validation/refus**
-11. ⏳ **feat(tests): PHPUnit tests complets**
+10. ➜ **feat(soumission-etudiant)** — Formulaire + stockage + attente validation
+11. ➜ **feat(validation-professeur)** — Dashboard prof + validation/refus
+12. ➜ **feat(tests)** — PHPUnit tests complets
 
 ---
 
 ## 🧑‍💻 ELIEL — 5 commits feat
 
-### ✅ feat: initialisation du projet avec architecture MVC, routing, sécurité, base de données et répartition des tâches
+---
+
+### ✅ feat: initialisation du projet
 **Hash** : `d05c3f28336265b60620ec8bc1d3e610c70df2b3`
 **Date** : 26 Mai 2026
 **Statut** : ✅ LIVRÉ
 
-### ✅ feat: mise en place de l'authentification, du layout principal et du dashboard admin
+#### Fichiers
+- `setup.py`, `ARCHITECTURE.md`, `REPARTITION.md`
+- `core/` — Router, Database, Session, Auth
+- `config/` — config.php, routes.php
+- `public/index.php` + `.htaccess`
+- `database/schema.sql` + `seeds.sql`
+- `composer.json` + `phpunit.xml`
+
+---
+
+### ✅ feat: authentification + layout principal + dashboard admin
 **Hash** : `ae76fc7f0469f4adb5d74efb93da067ea86ea7a5`
 **Date** : 27 Mai 2026
 **Statut** : ✅ LIVRÉ
 
-### ✅ feat(archivage): archivage des anciens mémoires par le DE + upload PDF sécurisé
+#### Fichiers
+- `app/controllers/AuthController.php`
+- `app/models/Utilisateur.php`
+- `app/views/layouts/main.php` + `auth.php`
+- `app/views/auth/login.php`
+- `app/views/shared/sidebar.php` + `topbar.php` + `flash.php`
+- `app/views/admin/dashboard.php`
+- `public/assets/css/main.css`
+- `public/assets/js/main.js`
+
+---
+
+### ✅ feat(admin): dashboard stats globales + liste utilisateurs
 **Hash** : `da1c9b44dbdb8df6a8f0ca6f6e6c878c4a262947`
 **Date** : 27 Mai 2026
 **Statut** : ✅ LIVRÉ
 
-### ⏳ feat(catalogue): liste mémoires publiés + recherche avancée + filtres + détail
-**Priorité** : 🔴 IMMÉDIATE (Phase 1)
-**Statut** : À faire
-
-#### Dépend de
-- Archivage ✅ (mémoires en BD)
-- Models : Filiere ✅, Niveau ✅, Centre ✅, AnneeAcademique ✅, Professeur ✅
-
-#### Comprend
-- Backend : `CatalogueController.php` + `Memoire::getAllPublished()`, `search()`
-- Frontend : `catalogue/index.php` + `catalogue/detail.php`
+#### Fichiers
+- `app/controllers/AdminController.php`
+- `app/views/admin/utilisateurs.php`
+- `app/models/Utilisateur.php` — ajout `getAll()`
 
 ---
 
-### ⏳ feat(interactions): likes + commentaires AJAX
-**Priorité** : 🟡 Phase 1 (après catalogue & gestion étudiants)
-**Statut** : À faire
+### ✅ feat(archivage): archivage anciens mémoires + upload PDF sécurisé
+**Hash** : *(à remplir)*
+**Date** : *(à remplir)*
+**Statut** : ✅ LIVRÉ
 
-#### Dépend de
-- Catalogue ✅ (user voit les mémoires)
-- Gestion étudiants ✅ (users existent)
-
-#### Comprend
-- Backend : `LikeController.php` + `CommentaireController.php`
-- Models : `Like.php` ✅, `Commentaire.php` ✅
-- Frontend : AJAX dans `main.js`
-
----
-
-### ⏳ feat(pdf-securise): lecteur PDF.js + proxy PHP sécurisé
-**Priorité** : 🟡 Phase 1 (après interactions)
-**Statut** : À faire
-
-#### Dépend de
-- Interactions ✅ (on peut commenter en lisant)
-
-#### Comprend
-- Backend : `PdfController::servir()`
-- Frontend : `layouts/pdf.php` + intégration PDF.js
+#### Fichiers
+- `app/controllers/MemoireController.php`
+- `app/controllers/ProfesseurController.php` — search()
+- `app/controllers/ReferentielController.php`
+- `app/models/Memoire.php`
+- `app/models/Professeur.php`
+- `app/models/Filiere.php` + `Niveau.php` + `Centre.php` + `AnneeAcademique.php`
+- `app/views/memoires/archiver.php`
+- `app/views/memoires/liste_de.php`
+- `public/assets/js/main.js` — autocomplete professeur
+- `database/schema.sql` — id_professeur NULL + directeur_nom
 
 ---
 
-## 🎨 FADEL — Front-end (3 commits feat)
+### ✅ feat(catalogue): liste + recherche + filtres + détail + likes + commentaires
+**Hash** : *(à remplir)*
+**Date** : *(à remplir)*
+**Statut** : ✅ LIVRÉ
+
+#### Fichiers
+- `app/controllers/CatalogueController.php`
+- `app/controllers/LikeController.php`
+- `app/controllers/CommentaireController.php`
+- `app/models/Memoire.php` — countPublies(), getAllPublies() paginé
+- `app/models/Like.php`
+- `app/models/Commentaire.php`
+- `app/views/catalogue/index.php`
+- `app/views/catalogue/detail.php`
+- `public/assets/js/main.js` — AJAX likes + commentaires
+
+---
+
+### ✅ feat(pdf-securise): lecteur PDF.js + proxy PHP + blocage copie/impression
+**Hash** : *(à remplir)*
+**Date** : *(à remplir)*
+**Statut** : ✅ LIVRÉ
+
+#### Fichiers
+- `app/controllers/PdfController.php`
+- `app/views/layouts/pdf.php`
+- `public/assets/js/pdfviewer.js`
+- `public/assets/css/pdf.css`
+
+---
 
 ## 👩‍💻 HIDAYATH — 4 commits feat
 
-### ⏳ feat(referentiel): gestion filières, niveaux, centres, années académiques
-**Priorité** : 🟢 En cours (partiellement fait)
-**Statut** : À finir
+---
 
-#### Actuellement fait
-- `ReferentielController` : `index()`, `creerFiliere()`, `supprimerFiliere()`, `creerNiveau()`
-- Models : `Filiere` ✅, `Niveau` ✅, `Centre` ✅, `AnneeAcademique` ✅
+### ✅ feat(referentiel): gestion filières, niveaux, centres, années
+**Hash** : *(à remplir)*
+**Date** : *(à remplir)*
+**Statut** : ✅ LIVRÉ
 
-#### Manque
-- `ReferentielController` : `creerCentre()`, `supprimerCentre()`, `creerAnnee()`, `supprimerAnnee()`
+#### Fichiers
+- `app/controllers/ReferentielController.php` — CRUD complet
+- `app/models/Filiere.php` + `Niveau.php` + `Centre.php` + `AnneeAcademique.php`
 
 ---
 
-### ⏳ feat(gestion-etudiants): création compte + inscription + passage diplômé + liste
-**Priorité** : 🔴 IMMÉDIATE (Phase 1, après catalogue)
-**Statut** : À faire
+### ✅ feat(gestion-etudiants): création + inscription + passage diplômé
+**Hash** : *(à remplir)*
+**Date** : *(à remplir)*
+**Statut** : ✅ LIVRÉ
 
-#### Dépend de
-- Archivage ✅ (BD prête)
-- Référentiel partiellement ✅
-
-#### Comprend
-- Backend : `EtudiantController.php` (liste, creer, diplomer)
-- Models : `Etudiant.php`, `Inscription.php`
-- Frontend : `etudiants/liste.php`, `etudiants/modal_diplome.php`
+#### Fichiers
+- `app/controllers/EtudiantController.php`
+- `app/models/Etudiant.php`
+- `app/models/Inscription.php`
+- `app/views/etudiants/liste.php`
+- `app/views/etudiants/modal_diplome.php`
 
 ---
 
-### ⏳ feat(professeur-liste-validation): création + liste + dashboard + validation/refus
-**Priorité** : 🟡 Phase 2 (après Phase 1)
-**Statut** : À faire
+### ✅ feat(gestion-professeurs): création + liste professeurs
+**Hash** : *(à remplir)*
+**Date** : *(à remplir)*
+**Statut** : ✅ LIVRÉ
 
-#### Actuellement fait
-- `ProfesseurController` : `liste()`, `creer()`
-
-#### Manque
-- `ProfesseurController` : `dashboard()`, `listeMemoiresProf()`, `valider()`, `refuser()`
-- Vues : `professeurs/liste.php`, `professeurs/dashboard.php`
+#### Fichiers
+- `app/controllers/ProfesseurController.php` — liste(), creer()
+- `app/models/Professeur.php` — getAll(), getAllWithEmail(), create()
+- `app/views/professeurs/liste.php`
 
 ---
 
 ### ⏳ feat(tests): PHPUnit — tests complets
-**Priorité** : 🟢 Fin Phase 1
+**Hash** : *(à remplir)*
 **Statut** : À faire
+
+#### Fichiers
+- `tests/Unit/AuthTest.php`
+- `tests/Unit/ValidatorTest.php`
+- `tests/Feature/AuthLoginTest.php`
+- `tests/Feature/EtudiantTest.php`
+- `tests/Feature/MemoireArchivageTest.php`
+- `tests/Feature/CatalogueTest.php`
 
 ---
 
-## 🎨 FADEL — Front-end lead (3 commits feat)
-
-> Vues du catalogue et des interactions — complexité élevée
-
-### ⏳ feat(ui-catalogue): vues catalogue + détail mémoire + chips filtres
-**Priorité** : 🔴 IMMÉDIATE (après CatalogueController)
-**Statut** : À faire
-
-#### Dépend de
-- `CatalogueController.php` ✅
-
-#### Comprend
-- `app/views/catalogue/index.php`
-  - Grille 3 colonnes de cards mémoires
-  - Barre recherche (simple + avancée)
-  - Chips filtres rapides (filière / niveau / centre / année / professeur)
-  - Pagination
-  - Affiche : titre, auteur, filière, niveau, centre, année, prof, date, stats
-- `app/views/catalogue/detail.php`
-  - Infos complètes du mémoire
-  - Bouton like (AJAX + compteur)
-  - Section commentaires (AJAX + liste dynamique)
-  - Bouton "Lire le mémoire" → link vers `/pdf/{id}`
-  - Sidebar avec infos académiques
+## 🎨 FADEL — 3 commits feat
 
 ---
 
-### ⏳ feat(ui-interactions): AJAX likes + commentaires + animations
-**Priorité** : 🟡 Phase 1 (après interactions backend)
-**Statut** : À faire
+### ✅ feat(ui-memoire-archivage): vues archivage DE + liste mémoires
+**Hash** : *(à remplir)*
+**Date** : *(à remplir)*
+**Statut** : ✅ LIVRÉ
 
-#### Dépend de
-- `LikeController.php`, `CommentaireController.php`
-
-#### Comprend
-- Mise à jour `public/assets/js/main.js`
-  - Toggle like (fetch POST → `/like/{id}`, update compteur)
-  - Ajouter commentaire (fetch POST → `/commentaire/{id}`, add dynamique)
-  - Validation formulaire commentaire
-
----
-
-### ⏳ feat(ui-memoire-archivage): vues archivage DE + liste mémoires
-**Priorité** : 🟢 Peut être fait en parallèle
-**Statut** : À faire
-
-#### Comprend
-- `app/views/memoires/archiver.php` (complète)
-  - Tous les selects dynamiques (filière, niveau, centre, année, professeur)
-  - Zone upload PDF (glisser-déposer)
-  - Colonne gauche infos / colonne droite résumé
+#### Fichiers
+- `app/views/memoires/archiver.php`
 - `app/views/memoires/liste_de.php`
-  - Tableau avec statuts (archivés)
-  - Actions rapides
 
 ---
 
-## 👩‍🎨 PRINCESSE — Front-end (3 commits feat)
+### ✅ feat(ui-catalogue): vues catalogue + détail + filtres + pagination
+**Hash** : *(à remplir)*
+**Date** : *(à remplir)*
+**Statut** : ✅ LIVRÉ
 
-> Vues DE, étudiants, professeurs
+#### Fichiers
+- `app/views/catalogue/index.php`
+- `app/views/catalogue/detail.php`
 
-### ⏳ feat(ui-gestion-etudiants): liste + création + modale diplôme
-**Priorité** : 🔴 IMMÉDIATE (après EtudiantController)
+---
+
+### ⏳ feat(ui-interactions): AJAX likes + commentaires
+**Hash** : *(à remplir)*
 **Statut** : À faire
 
-#### Dépend de
-- `EtudiantController.php`
+#### Fichiers
+- `public/assets/js/main.js` — AJAX likes + commentaires
 
-#### Comprend
+---
+
+## 👩‍🎨 PRINCESSE — 3 commits feat
+
+---
+
+### ✅ feat(ui-gestion-etudiants): liste + création + modale diplôme
+**Hash** : *(à remplir)*
+**Date** : *(à remplir)*
+**Statut** : ✅ LIVRÉ
+
+#### Fichiers
 - `app/views/etudiants/liste.php`
-  - Tableau tous les étudiants (matricule, nom, prenom, filière, niveau, centre, années, type)
-  - Barre recherche + filter
-  - Bouton "Passer diplômé" sur chaque ligne (ouvre modale)
-  - Formulaire création
 - `app/views/etudiants/modal_diplome.php`
-  - Overlay sombre
-  - Radio buttons : L3 / M1 / M2
-  - Champ année diplôme
-  - Avertissement orange
 
 ---
 
-### ⏳ feat(ui-dashboards-de): dashboard DE + stats + actions rapides
-**Priorité** : 🟡 Phase 1 (après modèles métier)
-**Statut** : À faire
+### ✅ feat(ui-dashboards): dashboard DE + liste professeurs + erreurs
+**Hash** : *(à remplir)*
+**Date** : *(à remplir)*
+**Statut** : ✅ LIVRÉ
 
-#### Comprend
+#### Fichiers
 - `app/views/de/dashboard.php`
-  - 4 cartes stats
-  - Actions rapides
-  - Tableau derniers inscrits/mémoires
-
----
-
-### ⏳ feat(ui-professeur): liste + dashboard + validation
-**Priorité** : 🟡 Phase 2 (après Phase 1)
-**Statut** : À faire
-
-#### Comprend
 - `app/views/professeurs/liste.php`
-  - Tableau + formulaire création
-- `app/views/professeurs/dashboard.php`
-  - Stats + onglets (en attente / validés / refusés)
-  - Tableau avec actions
+- `app/views/shared/403.php`
+- `app/views/shared/404.php`
 
 ---
 
-## 📊 RÉSUMÉ ACTUEL (fin mai 2026)
+### ⏳ feat(ui-professeur): dashboard + validation mémoires
+**Hash** : *(à remplir)*
+**Statut** : À faire (Phase 2)
 
-| Dev | Commits feat | Livrés | Restants | État |
-|-----|-------------|--------|----------|------|
-| Eliel | 5 | 4 | 1 | Catalogue backend ✅ |
-| Hidayath | 4 | 0 | 4 | À faire |
-| Fadel | 3 | 0 | 3 | À faire |
-| Princesse | 3 | 0 | 3 | À faire |
-| **Total** | **15** | **4** | **11** | **Phase 1 en cours** |
+#### Fichiers
+- `app/views/professeurs/dashboard.php`
+- `app/views/professeurs/validation.php`
 
+---
+
+## 👨‍🎨 STEEVE — 3 commits feat
+
+---
+
+### ✅ feat(ui-referentiel): vue filières + niveaux + centres + années
+**Hash** : *(à remplir)*
+**Date** : *(à remplir)*
+**Statut** : ✅ LIVRÉ
+
+#### Fichiers
+- `app/views/referentiel/index.php`
+
+---
+
+### ✅ feat(ui-etudiant): dashboard étudiant
+**Hash** : *(à remplir)*
+**Date** : *(à remplir)*
+**Statut** : ✅ LIVRÉ
+
+#### Fichiers
+- `app/views/etudiant/dashboard.php`
+
+---
+
+### ⏳ feat(ui-pdf-validation): layout PDF + validation professeur
+**Hash** : *(à remplir)*
+**Statut** : À faire (Phase 2)
+
+#### Fichiers
+- `app/views/layouts/pdf.php`
+- `app/views/professeurs/validation.php`
+- `app/views/memoires/liste_prof.php`
+- `app/views/etudiant/mon_memoire.php`
+- `app/views/memoires/soumettre.php`
+
+---
+
+## 📊 RÉCAPITULATIF
+
+| Dev | Commits feat | Livrés | Restants |
+|-----|-------------|--------|----------|
+| Eliel | 5 | 5 | 0 ✅ |
+| Hidayath | 4 | 3 | 1 |
+| Fadel | 3 | 2 | 1 |
+| Princesse | 3 | 2 | 1 |
+| Steeve | 3 | 2 | 1 |
+| **Total** | **18** | **14** | **4** |
+
+---
+
+## 🗺️ ÉTAT ACTUEL — Ce qui fonctionne
+
+### ✅ Fonctionnel
+- Connexion / déconnexion tous rôles
+- Dashboard Admin — stats + liste utilisateurs
+- Dashboard DE — stats + actions rapides
+- Dashboard Étudiant — statut mémoire + catalogue
+- Archivage mémoires par le DE (upload PDF sécurisé)
+- Catalogue — liste, recherche avancée, filtres, pagination
+- Page détail mémoire — likes + commentaires AJAX
+- Lecteur PDF sécurisé (PDF.js, blocage copie/impression)
+- Gestion étudiants — création + inscription + passage diplômé
+- Gestion professeurs — création + liste
+- Référentiel — filières, niveaux, centres, années
+- Pages 403 + 404
+
+### ⏳ Phase 2 — Reste à faire
+- Soumission mémoire par l'étudiant diplômé
+- Dashboard professeur + validation/refus mémoires
+- Mon mémoire (étudiant)
+- Tests PHPUnit
