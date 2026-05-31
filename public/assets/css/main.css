@@ -1569,3 +1569,157 @@ tbody td {
         grid-template-columns: 1fr;
     }
 }
+
+/* ── Référentiel grid ────────────────────────────────── */
+.referentiel-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+/* ── Formulaire ajout référentiel ────────────────────── */
+.ref-add-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.ref-add-form input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid var(--gray-lt);
+    border-radius: var(--radius);
+    font-size: 13px;
+    background: var(--grayBg);
+}
+
+.ref-add-form input:focus {
+    outline: none;
+    border-color: var(--blue);
+}
+
+/* ── Liste référentiel ───────────────────────────────── */
+.ref-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ref-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-radius: var(--radius);
+    background: var(--bg);
+    font-size: 13px;
+    color: var(--dark);
+    transition: background 0.15s;
+}
+
+.ref-list-item:hover {
+    background: var(--gray-lt);
+}
+
+/* ── Bouton icône (supprimer) ────────────────────────── */
+.btn-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: background 0.15s;
+}
+
+.btn-icon-danger {
+    color: var(--red);
+}
+
+.btn-icon-danger:hover {
+    background: var(--red-bg);
+}
+
+/* ── Vide référentiel ────────────────────────────────── */
+.ref-empty {
+    text-align: center;
+    padding: 24px;
+    color: var(--gray);
+    font-size: 13px;
+}
+
+.ref-empty i {
+    font-size: 24px;
+    color: var(--gray-lt);
+    margin-bottom: 8px;
+    display: block;
+}
+
+/* ── Pages erreur 403 / 404 ──────────────────────────── */
+.error-body {
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.error-container {
+    text-align: center;
+    max-width: 480px;
+    padding: 32px 24px;
+}
+
+.error-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin: 0 auto 20px;
+}
+
+.error-icon-red  { background: var(--red-bg);  color: var(--red); }
+.error-icon-blue { background: var(--blue-bg); color: var(--blue); }
+
+.error-code {
+    font-size: 72px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 8px;
+}
+
+.error-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 12px;
+}
+
+.error-message {
+    font-size: 14px;
+    color: var(--gray);
+    margin-bottom: 28px;
+    line-height: 1.6;
+}
+
+.error-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+    .referentiel-grid {
+        grid-template-columns: 1fr;
+    }
+}
