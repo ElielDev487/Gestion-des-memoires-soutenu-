@@ -136,7 +136,7 @@ class EtudiantController {
         }
 
         $inscription = new Inscription();
-        if (!$inscription->diplomer($id_inscription, (string) $niveau_diplome)) {
+        if ($inscription->diplomer($id_inscription, $niveau_diplome)) {
             Session::flash('error', 'Impossible d\'enregistrer le diplôme.');
             header('Location: ' . BASE_URL . '/de/etudiants');
             exit;
