@@ -50,14 +50,21 @@ class Inscription {
     }
 
     /**
-     * Marque une inscription comme diplômée et met à jour le niveau diplôme
-     */
-    public function diplomer(int $id_inscription, int $niveau_diplome): bool {
-        $stmt = $this->db->prepare(
-            'UPDATE inscription
-             SET type_etudiant = "diplome", niveau_diplome = ?
-             WHERE id_inscription = ?'
-        );
-        return $stmt->execute([$niveau_diplome, $id_inscription]);
-    }
+	 * Marque une inscription comme diplômée
+	 * Met à jour : type_etudiant, niveau_diplome, peut_soumettre
+	 * Retourne true si succès
+	 */
+	public function diplomer(int $id_inscription, int $niveau_diplome): bool {
+		$stmt = $this->db->prepare(
+			'UPDATE inscription
+			SET type_etudiant  = "diplome",
+				niveau_diplome = :niveau_diplome,
+				peut_soumettre = TRUE
+			WHERE id_inscription = :id_inscription'
+		);
+		return $stmt->execute([
+			':niveau_diplome'  => $niveau_diplome,
+			':id_inscription'  => $id_inscription,
+		]);
+	}
 }

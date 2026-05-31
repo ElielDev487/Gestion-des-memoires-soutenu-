@@ -103,4 +103,18 @@ class Commentaire {
         $stmt->execute([':id_memoire' => $id_memoire]);
         return (int) $stmt->fetch()['total'];
     }
+
+	/**
+	 * Retourne le nombre de commentaires d'un utilisateur
+	 * Utilisé dans : dashboard étudiant
+	 */
+	public function countByUser(int $id_utilisateur): int {
+		$stmt = $this->db->prepare(
+			'SELECT COUNT(*) as total
+			FROM commentaire_memoire
+			WHERE id_utilisateur = :id_utilisateur'
+		);
+		$stmt->execute([':id_utilisateur' => $id_utilisateur]);
+		return (int) $stmt->fetch()['total'];
+	}
 }

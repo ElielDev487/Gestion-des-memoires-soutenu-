@@ -1,6 +1,6 @@
 <?php
 // File : app/views/etudiants/liste.php
-// Liste des étudiants et formulaire de création pour la Direction des Études
+// Liste des Ã©tudiants et formulaire de crÃ©ation pour la Direction des Ã‰tudes
 
 ob_start();
 ?>
@@ -8,110 +8,214 @@ ob_start();
 <div class="page-header">
     <div class="page-header-row">
         <div>
-            <h1>Étudiants</h1>
-            <p>Gérez les comptes étudiants et leur parcours académique.</p>
+            <h1>Ã‰tudiants</h1>
+            <p>GÃ©rez les comptes Ã©tudiants et leur parcours acadÃ©mique</p>
         </div>
+        <button class="btn btn-primary" onclick="toggleCreationForm()">
+            <i class="fa-solid fa-plus"></i>
+            Nouvel Ã©tudiant
+        </button>
     </div>
 </div>
 
-<div class="card">
+<!-- Formulaire crÃ©ation (masquÃ© par dÃ©faut) -->
+<div class="card creation-form-card" id="creationFormCard" style="display:none; margin-bottom: 24px;">
     <div class="card-header">
         <h3>
-            <i class="fa-solid fa-user-graduate"></i>
-            Ajouter un étudiant
+            <i class="fa-solid fa-user-plus"></i>
+            CrÃ©er un compte Ã©tudiant
         </h3>
+        <button class="btn btn-outline btn-sm" onclick="toggleCreationForm()">
+            <i class="fa-solid fa-xmark"></i>
+            Fermer
+        </button>
     </div>
     <div class="card-body">
-        <form action="<?= BASE_URL ?>/de/etudiants/creer" method="post">
-            <div class="form-row">
-                <label>Matricule</label>
-                <input type="text" name="matricule" placeholder="Ex. 2025-001" required>
+
+        <?php if (!empty($errors)): ?>
+            <div class="alert alert-error">
+                <?php foreach ($errors as $e): ?>
+                    <p><?= htmlspecialchars($e) ?></p>
+                <?php endforeach; ?>
             </div>
+        <?php endif; ?>
+
+        <form method="POST" action="<?= BASE_URL ?>/de/etudiants/creer">
+
+            <!-- IdentitÃ© -->
+            <div class="form-section-title">Informations personnelles</div>
+
             <div class="form-row">
-                <label>Nom</label>
-                <input type="text" name="nom" placeholder="Nom" required>
+                <div class="form-group">
+                    <label for="prenom">PrÃ©nom <span class="required">*</span></label>
+                    <input
+                        type="text"
+                        id="prenom"
+                        name="prenom"
+                        placeholder="PrÃ©nom"
+                        value="<?= htmlspecialchars($_POST['prenom'] ?? '') ?>"
+                        required
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="nom">Nom <span class="required">*</span></label>
+                    <input
+                        type="text"
+                        id="nom"
+                        name="nom"
+                        placeholder="Nom de famille"
+                        value="<?= htmlspecialchars($_POST['nom'] ?? '') ?>"
+                        required
+                    >
+                </div>
             </div>
+
             <div class="form-row">
-                <label>Prénom</label>
-                <input type="text" name="prenom" placeholder="Prénom" required>
+                <div class="form-group">
+                    <label for="matricule">Matricule <span class="required">*</span></label>
+                    <input
+                        type="text"
+                        id="matricule"
+                        name="matricule"
+                        placeholder="Ex : GBE-2024-001"
+                        value="<?= htmlspecialchars($_POST['matricule'] ?? '') ?>"
+                        required
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="telephone">TÃ©lÃ©phone <span class="optional">(facultatif)</span></label>
+                    <input
+                        type="text"
+                        id="telephone"
+                        name="telephone"
+                        placeholder="+229 97 00 00 00"
+                        value="<?= htmlspecialchars($_POST['telephone'] ?? '') ?>"
+                    >
+                </div>
             </div>
+
+            <div class="form-group">
+                <label for="email">Adresse e-mail <span class="required">*</span></label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="email@universite.bj"
+                    value="<?= htmlspecialchars($_POST['email'] ?? '') ?>"
+                    required
+                >
+            </div>
+
+            <!-- Inscription -->
+            <div class="form-section-title" style="margin-top: 20px;">PremiÃ¨re inscription</div>
+
             <div class="form-row">
-                <label>Email</label>
-                <input type="email" name="email" placeholder="email@exemple.com" required>
+                <div class="form-group">
+                    <label for="id_filiere">FiliÃ¨re <span class="required">*</span></label>
+                    <select id="id_filiere" name="id_filiere" required>
+                        <option value="">-- SÃ©lectionner --</option>
+                        <?php foreach ($filieres as $f): ?>
+                            <option
+                                value="<?= $f['id_filiere'] ?>"
+                                <?= (($_POST['id_filiere'] ?? '') == $f['id_filiere']) ? 'selected' : '' ?>
+                            >
+                                <?= htmlspecialchars($f['nom_filiere']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="id_niveau">Niveau <span class="required">*</span></label>
+                    <select id="id_niveau" name="id_niveau" required>
+                        <option value="">-- SÃ©lectionner --</option>
+                        <?php foreach ($niveaux as $n): ?>
+                            <option
+                                value="<?= $n['id_niveau'] ?>"
+                                <?= (($_POST['id_niveau'] ?? '') == $n['id_niveau']) ? 'selected' : '' ?>
+                            >
+                                <?= htmlspecialchars($n['libelle']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
             </div>
+
             <div class="form-row">
-                <label>Téléphone</label>
-                <input type="text" name="telephone" placeholder="Téléphone">
+                <div class="form-group">
+                    <label for="id_centre">Centre <span class="required">*</span></label>
+                    <select id="id_centre" name="id_centre" required>
+                        <option value="">-- SÃ©lectionner --</option>
+                        <?php foreach ($centres as $c): ?>
+                            <option
+                                value="<?= $c['id_centre'] ?>"
+                                <?= (($_POST['id_centre'] ?? '') == $c['id_centre']) ? 'selected' : '' ?>
+                            >
+                                <?= htmlspecialchars($c['nom_centre']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="id_annee_academique">AnnÃ©e acadÃ©mique <span class="required">*</span></label>
+                    <select id="id_annee_academique" name="id_annee_academique" required>
+                        <option value="">-- SÃ©lectionner --</option>
+                        <?php foreach ($annees as $a): ?>
+                            <option
+                                value="<?= $a['id_annee_academique'] ?>"
+                                <?= (($_POST['id_annee_academique'] ?? '') == $a['id_annee_academique']) ? 'selected' : '' ?>
+                            >
+                                <?= htmlspecialchars($a['libelle']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
             </div>
-            <div class="form-row">
-                <label>Filière</label>
-                <select name="id_filiere" required>
-                    <option value="">Sélectionnez une filière</option>
-                    <?php foreach ($filieres as $f): ?>
-                        <option value="<?= $f['id_filiere'] ?>"><?= htmlspecialchars($f['nom_filiere']) ?></option>
-                    <?php endforeach; ?>
-                </select>
+
+            <div class="alert alert-info">
+                <p>
+                    <i class="fa-solid fa-circle-info"></i>
+                    Mot de passe par dÃ©faut : <strong>Memoire2025!</strong> â€” Ã  communiquer Ã  l'Ã©tudiant.
+                </p>
             </div>
-            <div class="form-row">
-                <label>Niveau</label>
-                <select name="id_niveau" required>
-                    <option value="">Sélectionnez un niveau</option>
-                    <?php foreach ($niveaux as $n): ?>
-                        <option value="<?= $n['id_niveau'] ?>"><?= htmlspecialchars($n['libelle']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="form-row">
-                <label>Centre</label>
-                <select name="id_centre" required>
-                    <option value="">Sélectionnez un centre</option>
-                    <?php foreach ($centres as $c): ?>
-                        <option value="<?= $c['id_centre'] ?>"><?= htmlspecialchars($c['nom_centre']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="form-row">
-                <label>Année académique</label>
-                <select name="id_annee_academique" required>
-                    <option value="">Sélectionnez une année</option>
-                    <?php foreach ($annees as $a): ?>
-                        <option value="<?= $a['id_annee_academique'] ?>"><?= htmlspecialchars($a['libelle']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
+
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">
-                    <i class="fa-solid fa-plus"></i>
-                    Créer l'étudiant
+                    <i class="fa-solid fa-user-plus"></i>
+                    CrÃ©er le compte
                 </button>
             </div>
+
         </form>
     </div>
 </div>
 
+<!-- Liste Ã©tudiants -->
 <div class="card">
     <div class="card-header">
         <h3>
-            <i class="fa-solid fa-list"></i>
-            Liste des étudiants
+            <i class="fa-solid fa-users"></i>
+            Liste des Ã©tudiants
             <span class="count-badge"><?= count($etudiants) ?></span>
         </h3>
     </div>
     <div class="card-body">
+
         <div class="search-bar">
             <input
                 type="text"
                 data-search="true"
                 data-table="etudiantsTable"
-                placeholder="Rechercher par matricule, nom ou prénom..."
+                placeholder="Rechercher par matricule, nom, prÃ©nom..."
             >
         </div>
 
         <?php if (empty($etudiants)): ?>
             <div class="empty-state">
                 <i class="fa-solid fa-user-graduate fa-3x"></i>
-                <p>Aucun étudiant enregistré pour l'instant.</p>
-                <p>Ajoutez un nouvel étudiant en remplissant le formulaire ci-dessus.</p>
+                <p>Aucun Ã©tudiant enregistrÃ© pour l'instant.</p>
+                <button class="btn btn-primary" onclick="toggleCreationForm()">
+                    CrÃ©er le premier Ã©tudiant
+                </button>
             </div>
         <?php else: ?>
             <div class="table-wrap">
@@ -119,53 +223,79 @@ ob_start();
                     <thead>
                         <tr>
                             <th>Matricule</th>
-                            <th>Nom</th>
-                            <th>Prénom</th>
-                            <th>Téléphone</th>
-                            <th>Filière</th>
+                            <th>Nom complet</th>
+                            <th>FiliÃ¨re</th>
                             <th>Niveau</th>
                             <th>Centre</th>
-                            <th>Année</th>
+                            <th>AnnÃ©e</th>
                             <th>Statut</th>
-                            <th>Diplôme</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($etudiants as $e): ?>
                             <tr>
-                                <td data-label="Matricule"><?= htmlspecialchars($e['matricule']) ?></td>
-                                <td data-label="Nom"><?= htmlspecialchars($e['nom']) ?></td>
-                                <td data-label="Prénom"><?= htmlspecialchars($e['prenom']) ?></td>
-                                <td data-label="Téléphone"><?= htmlspecialchars($e['telephone'] ?? '—') ?></td>
-                                <td data-label="Filière"><?= htmlspecialchars($e['nom_filiere'] ?? '—') ?></td>
-                                <td data-label="Niveau"><?= htmlspecialchars($e['niveau'] ?? '—') ?></td>
-                                <td data-label="Centre"><?= htmlspecialchars($e['nom_centre'] ?? '—') ?></td>
-                                <td data-label="Année"><?= htmlspecialchars($e['annee_academique'] ?? '—') ?></td>
-                                <td data-label="Statut">
-                                    <?php if ($e['type_etudiant'] === 'diplome'): ?>
-                                        <span class="badge badge-green">Diplômé</span>
-                                    <?php else: ?>
-                                        <span class="badge badge-gray">Simple</span>
-                                    <?php endif; ?>
+                                <td data-label="Matricule">
+                                    <span class="matricule-tag">
+                                        <?= htmlspecialchars($e['matricule']) ?>
+                                    </span>
                                 </td>
-                                <td data-label="Diplôme">
-                                    <?= htmlspecialchars($e['niveau_diplome'] ?? '—') ?>
+                                <td data-label="Nom complet">
+                                    <div class="student-name">
+                                        <div class="student-avatar">
+                                            <?= strtoupper(substr($e['prenom'], 0, 1)) ?>
+                                        </div>
+                                        <div>
+                                            <strong><?= htmlspecialchars($e['prenom'] . ' ' . $e['nom']) ?></strong>
+                                            <?php if (!empty($e['telephone'])): ?>
+                                                <span class="student-phone"><?= htmlspecialchars($e['telephone']) ?></span>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td data-label="FiliÃ¨re">
+                                    <?= htmlspecialchars($e['nom_filiere'] ?? 'â€”') ?>
+                                </td>
+                                <td data-label="Niveau">
+                                    <?= htmlspecialchars($e['niveau'] ?? 'â€”') ?>
+                                </td>
+                                <td data-label="Centre">
+                                    <?= htmlspecialchars($e['nom_centre'] ?? 'â€”') ?>
+                                </td>
+                                <td data-label="AnnÃ©e">
+                                    <?= htmlspecialchars($e['annee_academique'] ?? 'â€”') ?>
+                                </td>
+                                <td data-label="Statut">
+                                    <?php if (($e['type_etudiant'] ?? '') === 'diplome'): ?>
+                                        <span class="badge badge-green">
+                                            <i class="fa-solid fa-certificate"></i>
+                                            DiplÃ´mÃ©
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="badge badge-gray">
+                                            <i class="fa-solid fa-user"></i>
+                                            Simple
+                                        </span>
+                                    <?php endif; ?>
                                 </td>
                                 <td data-label="Actions">
                                     <?php if (empty($e['type_etudiant']) || $e['type_etudiant'] === 'simple'): ?>
                                         <?php if (!empty($e['id_inscription'])): ?>
                                             <button
                                                 type="button"
-                                                class="btn btn-primary btn-sm"
-                                                onclick="openDiplomeModal(<?= $e['id_inscription'] ?>, '<?= htmlspecialchars($e['prenom'] . ' ' . $e['nom'], ENT_QUOTES) ?>')"
+                                                class="btn btn-sm"
+                                                style="background: var(--orange-bg); color: var(--orange); border: 1px solid var(--orange);"
+                                                onclick="openDiplomeModal(
+                                                    <?= $e['id_inscription'] ?>,
+                                                    '<?= htmlspecialchars($e['prenom'] . ' ' . $e['nom'], ENT_QUOTES) ?>'
+                                                )"
                                             >
                                                 <i class="fa-solid fa-certificate"></i>
-                                                Diplômer
+                                                Passer diplÃ´mÃ©
                                             </button>
                                         <?php endif; ?>
                                     <?php else: ?>
-                                        <span class="badge badge-green">OK</span>
+                                        <span class="text-muted">â€”</span>
                                     <?php endif; ?>
                                 </td>
                             </tr>
@@ -174,13 +304,27 @@ ob_start();
                 </table>
             </div>
         <?php endif; ?>
+
     </div>
 </div>
 
+<!-- Modale passage diplÃ´mÃ© -->
 <?php require_once ROOT_PATH . '/app/views/etudiants/modal_diplome.php'; ?>
+
+<script>
+// Affiche / masque le formulaire de crÃ©ation
+function toggleCreationForm() {
+    const card = document.getElementById('creationFormCard');
+    const isVisible = card.style.display !== 'none';
+    card.style.display = isVisible ? 'none' : 'block';
+    if (!isVisible) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+</script>
 
 <?php
 $content = ob_get_clean();
-$title   = 'Étudiants';
+$title   = 'Ã‰tudiants';
 require_once ROOT_PATH . '/app/views/layouts/main.php';
 ?>

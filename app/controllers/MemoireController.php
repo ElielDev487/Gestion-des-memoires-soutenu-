@@ -144,10 +144,28 @@ class MemoireController {
         exit;
     }
 
-    public function dashboardEtudiant(): void {
-        Auth::requireRole('etudiant');
-        require_once ROOT_PATH . '/app/views/etudiant/dashboard.php';
-    }
+	public function dashboardEtudiant(): void {
+		Auth::requireRole('etudiant');
+
+		$id_utilisateur = Session::get('id_utilisateur');
+
+		// Récupérer les infos de l'étudiant + son inscription
+		$etudiant = new Etudiant();
+		$etudiantData = $etudiant->getByUserId($id_utilisateur);
+
+		// Stats likes et commentaires
+		$like         = new Like();
+		$commentaire  = new Commentaire();
+		$nbLikes      = $like->countByUser($id_utilisateur);
+		$nbComments   = $commentaire->countByUser($id_utilisateur);
+
+		// Mémoires récents du catalogue
+		$memoire      = new Memoire();
+		$derniersMemoires = $memoire->getAllPublies([], 6, 0);
+		$totalMemoires    = $memoire->countPublies();
+
+		require_once ROOT_PATH . '/app/views/etudiant/dashboard.php';
+	}
 
     public function monMemoire(): void {
         Auth::requireRole('etudiant');

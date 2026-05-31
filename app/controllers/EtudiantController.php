@@ -126,24 +126,27 @@ class EtudiantController {
      * Passe une inscription au statut diplômé
      */
     public function diplomer(int $id_inscription): void {
-        Auth::requireRole('de');
+		Auth::requireRole('de');
 
-        $niveau_diplome = filter_var($_POST['niveau_diplome'] ?? '', FILTER_VALIDATE_INT);
-        if ($niveau_diplome === false) {
-            Session::flash('error', 'Le niveau du diplôme est obligatoire.');
-            header('Location: ' . BASE_URL . '/de/etudiants');
-            exit;
-        }
+		// Forcer en int — le POST envoie toujours des strings
+		$niveau_diplome = (int) ($_POST['niveau_diplome'] ?? 0);
 
-        $inscription = new Inscription();
-        if ($inscription->diplomer($id_inscription, $niveau_diplome)) {
-            Session::flash('error', 'Impossible d\'enregistrer le diplôme.');
-            header('Location: ' . BASE_URL . '/de/etudiants');
-            exit;
-        }
+		if ($niveau_diplome === 0) {
+			Session::flash('error', 'Le niveau du diplôme est obligatoire.');
+			header('Location: ' . BASE_URL . '/de/etudiants');
+			exit;
+		}
 
-        Session::flash('success', 'L\'étudiant a bien été diplômé.');
-        header('Location: ' . BASE_URL . '/de/etudiants');
-        exit;
-    }
+		$inscription = new Inscription();
+		$ok = $inscription->diplomer($id_inscription, $niveau_diplome);
+
+		if ($ok) {
+			Session::flash('success', 'L\'étudiant a bien été diplômé et peut maintenant soumettre son mémoire.');
+		} else {
+			Session::flash('error', 'Impossible d\'enregistrer le diplôme.');
+		}
+
+		header('Location: ' . BASE_URL . '/de/etudiants');
+		exit;
+	}
 }
