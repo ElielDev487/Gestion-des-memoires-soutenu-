@@ -67,4 +67,17 @@ class Inscription {
 			':id_inscription'  => $id_inscription,
 		]);
 	}
+
+	/**
+	 * Désactive le droit de soumission après publication du mémoire
+	 * Appelé quand le professeur valide et publie le mémoire
+	 */
+	public function desactiverSoumission(int $id_inscription): bool {
+		$stmt = $this->db->prepare(
+			'UPDATE inscription
+			SET peut_soumettre = FALSE
+			WHERE id_inscription = :id_inscription'
+		);
+		return $stmt->execute([':id_inscription' => $id_inscription]);
+	}
 }

@@ -333,4 +333,78 @@ class Memoire {
         );
         return $stmt->execute([':id' => $id]);
     }
+
+	/**
+	 * Soumet un mémoire par un étudiant diplômé
+	 * Statut = 'en_attente' — en attente de validation professeur
+	 * Retourne l'id du mémoire créé
+	 */
+	public function soumettre(array $data): int {
+		$stmt = $this->db->prepare(
+			'INSERT INTO memoire (
+				titre,
+				theme,
+				resume,
+				fichier_pdf,
+				statut,
+				auteur_nom,
+				auteur_prenom,
+				id_inscription,
+				id_professeur,
+				directeur_nom
+			) VALUES (
+				:titre,
+				:theme,
+				:resume,
+				:fichier_pdf,
+				"en_attente",
+				:auteur_nom,
+				:auteur_prenom,
+				:id_inscription,
+				:id_professeur,
+				:directeur_nom
+			)'
+		);
+
+		$stmt->execute([
+			':titre'         => $data['titre'],
+			':theme'         => $data['theme'],
+			':resume'        => $data['resume']        ?? null,
+			':fichier_pdf'   => $data['fichier_pdf'],
+			':auteur_nom'    => $data['auteur_nom'],
+			':auteur_prenom' => $data['auteur_prenom'],
+			':id_inscription'=> $data['id_inscription'],
+			':id_professeur' => $data['id_professeur'] ?? null,
+			':directeur_nom' => $data['directeur_nom'] ?? null,
+		]);
+
+		return (int) $this->db->lastInsertId();
+	}
+
+	/**
+	 * Retourne le mémoire lié à une inscription
+	 * Utilisé dans : page "Mon mémoire" de l'étudiant
+	 */
+	public function getByInscription(int $id_inscription): ?array {
+		$stmt = $this->db->prepare(
+			'SELECT
+				m.*,
+				COALESCE(
+					CONCAT(p.prenom, " ", p.nom),
+					m.directeur_nom
+				) AS professeur,
+				(SELECT COUNT(*) FROM like_memoire lm
+				WHERE lm.id_memoire = m.id_memoire) AS nb_likes,
+				(SELECT COUNT(*) FROM commentaire_memoire cm
+				WHERE cm.id_memoire = m.id_memoire) AS nb_commentaires
+			FROM memoire m
+			LEFT JOIN professeur p ON p.id_professeur = m.id_professeur
+			WHERE m.id_inscription = :id_inscription
+			ORDER BY m.date_soumission DESC
+			LIMIT 1'
+		);
+		$stmt->execute([':id_inscription' => $id_inscription]);
+		$result = $stmt->fetch();
+		return $result ?: null;
+	}
 }

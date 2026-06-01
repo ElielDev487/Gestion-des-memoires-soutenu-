@@ -167,18 +167,132 @@ class MemoireController {
 		require_once ROOT_PATH . '/app/views/etudiant/dashboard.php';
 	}
 
-    public function monMemoire(): void {
-        Auth::requireRole('etudiant');
-        require_once ROOT_PATH . '/app/views/etudiant/mon_memoire.php';
-    }
+	public function showSoumettre(): void {
+		Auth::requireRole('etudiant');
 
-    public function showSoumettre(): void {
-        Auth::requireRole('etudiant');
-        require_once ROOT_PATH . '/app/views/memoires/soumettre.php';
-    }
+		$id_utilisateur = Session::get('id_utilisateur');
 
-    public function soumettre(): void {
-        Auth::requireRole('etudiant');
-        // Phase 2 — à implémenter
-    }
+		// Vérifier que l'étudiant est diplômé et peut soumettre
+		$etudiant     = new Etudiant();
+		$etudiantData = $etudiant->getByUserId($id_utilisateur);
+
+		if (!$etudiantData
+			|| ($etudiantData['type_etudiant'] ?? '') !== 'diplome'
+			|| !($etudiantData['peut_soumettre'] ?? false)
+		) {
+			Session::flash('error', 'Vous n\'êtes pas autorisé à soumettre un mémoire.');
+			header('Location: ' . BASE_URL . '/etudiant/dashboard');
+			exit;
+		}
+
+		// Données pour les selects
+		$professeurs = (new Professeur())->getAll();
+
+		require_once ROOT_PATH . '/app/views/memoires/soumettre.php';
+	}
+
+	public function soumettre(): void {
+		Auth::requireRole('etudiant');
+
+		$id_utilisateur = Session::get('id_utilisateur');
+
+		// Récupérer l'étudiant et vérifier ses droits
+		$etudiant     = new Etudiant();
+		$etudiantData = $etudiant->getByUserId($id_utilisateur);
+
+		if (!$etudiantData
+			|| ($etudiantData['type_etudiant'] ?? '') !== 'diplome'
+			|| !($etudiantData['peut_soumettre'] ?? false)
+		) {
+			Session::flash('error', 'Vous n\'êtes pas autorisé à soumettre un mémoire.');
+			header('Location: ' . BASE_URL . '/etudiant/dashboard');
+			exit;
+		}
+
+		$errors = [];
+
+		// ── Validation ──────────────────────────────────────
+		$titre         = trim($_POST['titre']          ?? '');
+		$theme         = trim($_POST['theme']          ?? '');
+		$resume        = trim($_POST['resume']         ?? '');
+		$directeur_nom = trim($_POST['directeur_nom_libre'] ?? '');
+		$id_professeur = intval($_POST['id_professeur'] ?? 0);
+
+		if (empty($titre)) $errors[] = 'Le titre est obligatoire.';
+		if (empty($theme)) $errors[] = 'Le thème est obligatoire.';
+
+		// ── Validation PDF ───────────────────────────────────
+		$fichier_pdf = '';
+
+		if (empty($_FILES['fichier_pdf']['name'])) {
+			$errors[] = 'Le fichier PDF est obligatoire.';
+		} else {
+			$file = $_FILES['fichier_pdf'];
+			$mime = mime_content_type($file['tmp_name']);
+			$ext  = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+
+			if ($mime !== 'application/pdf' || $ext !== 'pdf') {
+				$errors[] = 'Le fichier doit être un PDF.';
+			} elseif ($file['size'] > MAX_UPLOAD_SIZE) {
+				$errors[] = 'Le fichier ne doit pas dépasser 10 Mo.';
+			} else {
+				$fichier_pdf = uniqid('memoire_', true) . '.pdf';
+				if (!move_uploaded_file($file['tmp_name'], STORAGE_PATH . $fichier_pdf)) {
+					$errors[] = 'Erreur lors de l\'upload du fichier.';
+					$fichier_pdf = '';
+				}
+			}
+		}
+
+		if (!empty($errors)) {
+			$professeurs = (new Professeur())->getAll();
+			require_once ROOT_PATH . '/app/views/memoires/soumettre.php';
+			return;
+		}
+
+		// ── Gestion professeur ───────────────────────────────
+		if ($id_professeur > 0) {
+			$profData      = (new Professeur())->getById($id_professeur);
+			$directeur_nom = $profData
+				? $profData['prenom'] . ' ' . $profData['nom']
+				: $directeur_nom;
+		} else {
+			$id_professeur = null;
+		}
+
+		// ── Enregistrement ───────────────────────────────────
+		$memoire = new Memoire();
+		$memoire->soumettre([
+			'titre'          => $titre,
+			'theme'          => $theme,
+			'resume'         => $resume,
+			'fichier_pdf'    => $fichier_pdf,
+			'auteur_nom'     => $etudiantData['nom'],
+			'auteur_prenom'  => $etudiantData['prenom'],
+			'id_inscription' => $etudiantData['id_inscription'],
+			'id_professeur'  => $id_professeur,
+			'directeur_nom'  => $directeur_nom,
+		]);
+
+		Session::flash('success', 'Votre mémoire a été soumis avec succès. Il est en attente de validation.');
+		header('Location: ' . BASE_URL . '/etudiant/mon-memoire');
+		exit;
+	}
+
+	public function monMemoire(): void {
+		Auth::requireRole('etudiant');
+
+		$id_utilisateur = Session::get('id_utilisateur');
+
+		$etudiant     = new Etudiant();
+		$etudiantData = $etudiant->getByUserId($id_utilisateur);
+
+		$memo = null;
+		if (!empty($etudiantData['id_inscription'])) {
+			$memoire = new Memoire();
+			$memo    = $memoire->getByInscription($etudiantData['id_inscription']);
+		}
+
+		require_once ROOT_PATH . '/app/views/etudiant/mon_memoire.php';
+	}
 }
