@@ -12,39 +12,43 @@ class PdfController {
      * Ajoute les headers pour bloquer le téléchargement
      * Route : GET /pdf/{id}
      */
-    public function servir(int $id): void {
-        // Vérifier que l'utilisateur est connecté
-        Auth::requireLogin();
+	public function servir(int $id): void {
+		Auth::requireLogin();
 
-        $memoire = new Memoire();
-        $memo    = $memoire->getById($id);
+		$memoire = new Memoire();
+		$memo    = $memoire->getById($id);
 
-        // Vérifier que le mémoire existe et est publié
-        if (!$memo || $memo['statut'] !== 'publie') {
-            http_response_code(404);
-            require_once ROOT_PATH . '/app/views/shared/404.php';
-            exit;
-        }
+		if (!$memo) {
+			http_response_code(404);
+			require_once ROOT_PATH . '/app/views/shared/404.php';
+			exit;
+		}
 
-        // Construire le chemin du fichier
-        $filepath = STORAGE_PATH . $memo['fichier_pdf'];
+		$role = Session::get('role');
 
-        // Vérifier que le fichier existe sur le disque
-        if (!file_exists($filepath)) {
-            http_response_code(404);
-            require_once ROOT_PATH . '/app/views/shared/404.php';
-            exit;
-        }
+		// Les étudiants et visiteurs ne voient que les mémoires publiés
+		// Les professeurs, DE et admin peuvent voir tous les statuts
+		if ($role === 'etudiant' && $memo['statut'] !== 'publie') {
+			http_response_code(403);
+			require_once ROOT_PATH . '/app/views/shared/403.php';
+			exit;
+		}
 
-        // Récupérer les infos du mémoire pour la vue
-        $titre          = $memo['titre'];
-        $auteur         = $memo['auteur_prenom'] . ' ' . $memo['auteur_nom'];
-        $id_memoire     = $memo['id_memoire'];
-        $fichier_pdf    = $memo['fichier_pdf'];
+		$filepath = STORAGE_PATH . $memo['fichier_pdf'];
 
-        // Afficher le lecteur PDF
-        require_once ROOT_PATH . '/app/views/layouts/pdf.php';
-    }
+		if (!file_exists($filepath)) {
+			http_response_code(404);
+			require_once ROOT_PATH . '/app/views/shared/404.php';
+			exit;
+		}
+
+		$titre       = $memo['titre'];
+		$auteur      = $memo['auteur_prenom'] . ' ' . $memo['auteur_nom'];
+		$id_memoire  = $memo['id_memoire'];
+		$fichier_pdf = $memo['fichier_pdf'];
+
+		require_once ROOT_PATH . '/app/views/layouts/pdf.php';
+	}
 
     /**
      * Retourne le contenu binaire du PDF (appelé par PDF.js en AJAX)
@@ -56,10 +60,19 @@ class PdfController {
         $memoire = new Memoire();
         $memo    = $memoire->getById($id);
 
-        if (!$memo || $memo['statut'] !== 'publie') {
-            http_response_code(404);
-            exit;
-        }
+        if (!$memo) {
+			http_response_code(404);
+			exit;
+		}
+
+		$role = Session::get('role');
+
+		// Même logique que servir()
+		if ($role === 'etudiant' && $memo['statut'] !== 'publie') {
+			http_response_code(403);
+			exit;
+		}
+		// Professeurs/DE/admin peuvent voir tous les statuts
 
         $filepath = STORAGE_PATH . $memo['fichier_pdf'];
 

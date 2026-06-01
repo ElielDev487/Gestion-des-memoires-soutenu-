@@ -6,7 +6,7 @@ ob_start();
 ?>
 
 <div class="page-header">
-    <h1>Soumettre mon mémoire</h1>
+    <h1><?= isset($memoireExistant) ? 'Resoumettre mon mémoire' : 'Soumettre mon mémoire' ?></h1>
     <p>
         <?= htmlspecialchars($etudiantData['nom_filiere'] ?? '') ?>
         · <?= htmlspecialchars($etudiantData['niveau'] ?? '') ?>
@@ -32,12 +32,21 @@ ob_start();
     </div>
     <div class="card-body">
 
-        <div class="alert alert-info">
-            <p>
-                <i class="fa-solid fa-circle-info"></i>
-                Votre mémoire sera soumis à votre professeur directeur pour validation avant publication.
-            </p>
-        </div>
+        <?php if (isset($memoireExistant)): ?>
+            <div class="alert alert-warning">
+                <p>
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    Vous êtes en train de resoumettre votre mémoire suite à un refus. Vous pouvez modifier tous les champs.
+                </p>
+            </div>
+        <?php else: ?>
+            <div class="alert alert-info">
+                <p>
+                    <i class="fa-solid fa-circle-info"></i>
+                    Votre mémoire sera soumis à votre professeur directeur pour validation avant publication.
+                </p>
+            </div>
+        <?php endif; ?>
 
         <form method="POST" action="<?= BASE_URL ?>/etudiant/soumettre" enctype="multipart/form-data">
 
@@ -51,7 +60,7 @@ ob_start();
                     id="titre"
                     name="titre"
                     placeholder="Titre complet de votre mémoire"
-                    value="<?= htmlspecialchars($_POST['titre'] ?? '') ?>"
+                    value="<?= htmlspecialchars($_POST['titre'] ?? $memoireExistant['titre'] ?? '') ?>"
                     required
                 >
             </div>
@@ -67,7 +76,7 @@ ob_start();
                     id="theme"
                     name="theme"
                     placeholder="Ex : Intelligence Artificielle, Droit Pénal..."
-                    value="<?= htmlspecialchars($_POST['theme'] ?? '') ?>"
+                    value="<?= htmlspecialchars($_POST['theme'] ?? $memoireExistant['theme'] ?? '') ?>"
                     required
                 >
             </div>
@@ -89,14 +98,14 @@ ob_start();
                     type="hidden"
                     id="id_professeur"
                     name="id_professeur"
-                    value="<?= htmlspecialchars($_POST['id_professeur'] ?? '') ?>"
+                    value="<?= htmlspecialchars($_POST['id_professeur'] ?? $memoireExistant['id_professeur'] ?? '') ?>"
                 >
                 <input
                     type="text"
                     name="directeur_nom_libre"
                     id="directeur_nom_libre"
                     style="display:none"
-                    value="<?= htmlspecialchars($_POST['directeur_nom_libre'] ?? '') ?>"
+                    value="<?= htmlspecialchars($_POST['directeur_nom_libre'] ?? $memoireExistant['directeur_nom'] ?? '') ?>"
                 >
                 <div id="prof_selected" class="selected-tag" style="display:none">
                     <span id="prof_selected_label"></span>
@@ -116,7 +125,7 @@ ob_start();
                     name="resume"
                     placeholder="Résumé de votre mémoire (500 mots maximum)..."
                     rows="5"
-                ><?= htmlspecialchars($_POST['resume'] ?? '') ?></textarea>
+                ><?= htmlspecialchars($_POST['resume'] ?? $memoireExistant['resume'] ?? '') ?></textarea>
             </div>
 
             <!-- Upload PDF -->
@@ -141,12 +150,14 @@ ob_start();
             </div>
 
             <!-- Avertissement -->
-            <div class="alert alert-warning">
-                <p>
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                    Une fois soumis, votre mémoire ne pourra plus être modifié. Assurez-vous que tout est correct.
-                </p>
-            </div>
+            <?php if (!isset($memoireExistant)): ?>
+                <div class="alert alert-warning">
+                    <p>
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        Une fois soumis, vous pourrez resoumettre si le professeur refuse votre mémoire.
+                    </p>
+                </div>
+            <?php endif; ?>
 
             <div class="form-actions">
                 <a href="<?= BASE_URL ?>/etudiant/dashboard" class="btn btn-outline">
@@ -155,7 +166,7 @@ ob_start();
                 </a>
                 <button type="submit" class="btn btn-primary">
                     <i class="fa-solid fa-paper-plane"></i>
-                    Soumettre mon mémoire
+                    <?= isset($memoireExistant) ? 'Resoumettre mon mémoire' : 'Soumettre mon mémoire' ?>
                 </button>
             </div>
 

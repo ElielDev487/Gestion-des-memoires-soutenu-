@@ -13,10 +13,18 @@
 
 <!-- Topbar sombre -->
 <div class="pdf-topbar">
-    <a href="<?= BASE_URL ?>/catalogue/memoire/<?= $id_memoire ?>" class="pdf-back">
-        <i class="fa-solid fa-arrow-left"></i>
-        Retour
-    </a>
+	<?php 
+		$return_map = [
+			'professeur' => BASE_URL . '/professeur/memoires',
+			'catalogue'  => BASE_URL . '/catalogue/memoire/' . $id_memoire,
+			'etudiant'   => BASE_URL . '/etudiant/mon-memoire',
+		];
+		$return_url = $return_map[$_GET['return'] ?? 'catalogue'] ?? BASE_URL . '/catalogue/memoire/' . $id_memoire;
+	?>
+	<a href="<?= $return_url ?>" class="pdf-back">
+		<i class="fa-solid fa-arrow-left"></i>
+		Retour
+	</a>
     <div class="pdf-topbar-title">
         <i class="fa-solid fa-lock"></i>
         <?= htmlspecialchars($titre) ?>

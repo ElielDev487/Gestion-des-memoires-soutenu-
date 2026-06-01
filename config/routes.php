@@ -33,8 +33,9 @@ $router->add('POST', 'de/memoires/archiver',        'MemoireController',     'ar
 // Professeur
 $router->add('GET',  'professeur/dashboard',        'ProfesseurController',  'dashboard');
 $router->add('GET',  'professeur/memoires',         'ProfesseurController',  'listeMemoiresProf');
-$router->add('POST', 'professeur/valider/{id}',     'ProfesseurController',  'valider');
-$router->add('POST', 'professeur/refuser/{id}',     'ProfesseurController',  'refuser');
+$router->add('GET',  'professeur/validation/{id}',  'ProfesseurController',  'showValidation');
+$router->add('GET',  'professeur/valider/{id}',     'ProfesseurController',  'valider');
+$router->add('GET',  'professeur/refuser/{id}',     'ProfesseurController',  'refuser');
 // API — Autocomplete professeur (utilisé par le formulaire d'archivage)
 $router->add('GET', 'api/professeurs', 'ProfesseurController', 'search');
 

@@ -103,4 +103,19 @@ class Professeur {
         $stmt->execute([$id]);
         return $stmt->fetch()['total'] > 0;
     }
+
+	/**
+	 * Retourne l'id_professeur lié à un id_utilisateur
+	 * Utilisé dans : dashboard professeur pour identifier le prof connecté
+	 */
+	public function getIdByUserId(int $id_utilisateur): ?int {
+		$stmt = $this->db->prepare(
+			'SELECT id_professeur
+			FROM professeur
+			WHERE id_utilisateur = :id_utilisateur'
+		);
+		$stmt->execute([':id_utilisateur' => $id_utilisateur]);
+		$result = $stmt->fetch();
+		return $result ? (int) $result['id_professeur'] : null;
+	}
 }

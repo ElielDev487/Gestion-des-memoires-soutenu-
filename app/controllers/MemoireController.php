@@ -159,8 +159,14 @@ class MemoireController {
 		$nbLikes      = $like->countByUser($id_utilisateur);
 		$nbComments   = $commentaire->countByUser($id_utilisateur);
 
-		// Mémoires récents du catalogue
+		// Récupérer le mémoire actuel de l'étudiant (s'il existe)
 		$memoire      = new Memoire();
+		$memoireEtudiant = null;
+		if (!empty($etudiantData['id_inscription'])) {
+			$memoireEtudiant = $memoire->getByInscription($etudiantData['id_inscription']);
+		}
+
+		// Mémoires récents du catalogue
 		$derniersMemoires = $memoire->getAllPublies([], 6, 0);
 		$totalMemoires    = $memoire->countPublies();
 
@@ -183,6 +189,27 @@ class MemoireController {
 			Session::flash('error', 'Vous n\'êtes pas autorisé à soumettre un mémoire.');
 			header('Location: ' . BASE_URL . '/etudiant/dashboard');
 			exit;
+		}
+
+		// Vérifier s'il existe un mémoire actif (en_attente ou publie)
+		// Si oui, l'étudiant ne peut que consulter, pas soumettre de nouveau
+		$memoire = new Memoire();
+		$memoireActif = $memoire->getByInscription($etudiantData['id_inscription']);
+
+		if ($memoireActif && in_array($memoireActif['statut'], ['en_attente', 'publie'])) {
+			Session::flash('warning', 
+				$memoireActif['statut'] === 'en_attente'
+					? 'Votre mémoire est actuellement en attente de validation. Vous ne pouvez pas soumettre un nouveau.'
+					: 'Votre mémoire a été publié. Vous ne pouvez pas soumettre de nouveau.'
+			);
+			header('Location: ' . BASE_URL . '/etudiant/mon-memoire');
+			exit;
+		}
+
+		// Vérifier s'il existe un mémoire en 'refuse' pour resoumission
+		$memoireExistant = null;
+		if (!empty($etudiantData['id_inscription'])) {
+			$memoireExistant = $memoire->getByInscriptionRefused($etudiantData['id_inscription']);
 		}
 
 		// Données pour les selects
@@ -260,21 +287,46 @@ class MemoireController {
 			$id_professeur = null;
 		}
 
-		// ── Enregistrement ───────────────────────────────────
+		// ── Vérifier s'il existe un mémoire en 'refuse' pour resoumission ──
 		$memoire = new Memoire();
-		$memoire->soumettre([
-			'titre'          => $titre,
-			'theme'          => $theme,
-			'resume'         => $resume,
-			'fichier_pdf'    => $fichier_pdf,
-			'auteur_nom'     => $etudiantData['nom'],
-			'auteur_prenom'  => $etudiantData['prenom'],
-			'id_inscription' => $etudiantData['id_inscription'],
-			'id_professeur'  => $id_professeur,
-			'directeur_nom'  => $directeur_nom,
-		]);
+		$memoireRefused = $memoire->getByInscriptionRefused($etudiantData['id_inscription']);
 
-		Session::flash('success', 'Votre mémoire a été soumis avec succès. Il est en attente de validation.');
+		if ($memoireRefused) {
+			// ── RESOUMISSION : UPDATE ──
+			$oldFile = STORAGE_PATH . $memoireRefused['fichier_pdf'];
+
+			$memoire->update($memoireRefused['id_memoire'], [
+				'titre'          => $titre,
+				'theme'          => $theme,
+				'resume'         => $resume,
+				'fichier_pdf'    => $fichier_pdf,
+				'id_professeur'  => $id_professeur,
+				'directeur_nom'  => $directeur_nom,
+			]);
+
+			// Supprimer l'ancien PDF après update réussi
+			if (file_exists($oldFile)) {
+				unlink($oldFile);
+			}
+
+			Session::flash('success', 'Votre mémoire a été resouumis avec succès. Il est de nouveau en attente de validation.');
+		} else {
+			// ── PREMIERE SOUMISSION : INSERT ──
+			$memoire->soumettre([
+				'titre'          => $titre,
+				'theme'          => $theme,
+				'resume'         => $resume,
+				'fichier_pdf'    => $fichier_pdf,
+				'auteur_nom'     => $etudiantData['nom'],
+				'auteur_prenom'  => $etudiantData['prenom'],
+				'id_inscription' => $etudiantData['id_inscription'],
+				'id_professeur'  => $id_professeur,
+				'directeur_nom'  => $directeur_nom,
+			]);
+
+			Session::flash('success', 'Votre mémoire a été soumis avec succès. Il est en attente de validation.');
+		}
+
 		header('Location: ' . BASE_URL . '/etudiant/mon-memoire');
 		exit;
 	}

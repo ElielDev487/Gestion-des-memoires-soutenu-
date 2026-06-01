@@ -126,7 +126,7 @@ ob_start();
                             <i class="fa-solid fa-eye"></i>
                             Voir dans le catalogue
                         </a>
-                        <a href="<?= BASE_URL ?>/pdf/<?= $memo['id_memoire'] ?>" class="btn btn-outline btn-full" style="margin-top: 8px;" target="_blank">
+                        <a href="<?= BASE_URL ?>/pdf/<?= $memo['id_memoire'] ?>?return=etudiant" class="btn btn-outline btn-full" style="margin-top: 8px;" target="_blank">
                             <i class="fa-solid fa-book-open-reader"></i>
                             Lire le mémoire
                         </a>

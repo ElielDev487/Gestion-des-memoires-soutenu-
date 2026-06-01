@@ -55,8 +55,8 @@ ob_start();
         </div>
         <div class="card-body">
             <?php if (($etudiantData['type_etudiant'] ?? '') === 'diplome'): ?>
-                <?php if (($etudiantData['peut_soumettre'] ?? false)): ?>
-                    <!-- Diplômé mais pas encore soumis -->
+                <?php if ($memoireEtudiant === null): ?>
+                    <!-- Diplômé, pas de mémoire -->
                     <div class="alert alert-info">
                         <p>
                             <i class="fa-solid fa-circle-info"></i>
@@ -67,12 +67,36 @@ ob_start();
                         <i class="fa-solid fa-upload"></i>
                         Soumettre mon mémoire
                     </a>
-                <?php else: ?>
-                    <!-- Mémoire déjà soumis -->
+                <?php elseif ($memoireEtudiant['statut'] === 'refuse'): ?>
+                    <!-- Mémoire refusé → peut resoumettre -->
+                    <div class="alert alert-error">
+                        <p>
+                            <i class="fa-solid fa-circle-xmark"></i>
+                            Votre mémoire a été refusé par le professeur.
+                        </p>
+                    </div>
+                    <a href="<?= BASE_URL ?>/etudiant/soumettre" class="btn btn-primary btn-full">
+                        <i class="fa-solid fa-redo"></i>
+                        Resoumettre mon mémoire
+                    </a>
+                <?php elseif ($memoireEtudiant['statut'] === 'en_attente'): ?>
+                    <!-- Mémoire en attente de validation -->
+                    <div class="alert alert-warning">
+                        <p>
+                            <i class="fa-solid fa-hourglass-end"></i>
+                            Votre mémoire est en attente de validation.
+                        </p>
+                    </div>
+                    <a href="<?= BASE_URL ?>/etudiant/mon-memoire" class="btn btn-outline btn-full">
+                        <i class="fa-solid fa-eye"></i>
+                        Voir mon mémoire
+                    </a>
+                <?php elseif ($memoireEtudiant['statut'] === 'publie'): ?>
+                    <!-- Mémoire publié -->
                     <div class="alert alert-success">
                         <p>
                             <i class="fa-solid fa-circle-check"></i>
-                            Votre mémoire a été soumis. Consultez son statut.
+                            Votre mémoire a été publié avec succès !
                         </p>
                     </div>
                     <a href="<?= BASE_URL ?>/etudiant/mon-memoire" class="btn btn-outline btn-full">

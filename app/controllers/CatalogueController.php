@@ -61,27 +61,47 @@ class CatalogueController {
      * Accessible uniquement si le mémoire est publié
      */
     public function detail(int $id): void {
-        Auth::requireLogin();
+		Auth::requireLogin();
 
-        $memoire = new Memoire();
-        $memo    = $memoire->getById($id);
+		$memoire = new Memoire();
+		$memo    = $memoire->getById($id);
 
-        // Vérifier que le mémoire existe et est publié
-        if (!$memo || $memo['statut'] !== 'publie') {
-            http_response_code(404);
-            require_once ROOT_PATH . '/app/views/shared/404.php';
-            return;
-        }
+		// Vérifier que le mémoire existe
+		if (!$memo) {
+			http_response_code(404);
+			require_once ROOT_PATH . '/app/views/shared/404.php';
+			return;
+		}
 
-        // Récupérer les commentaires du mémoire
-        $commentaireModel = new Commentaire();
-        $commentaires     = $commentaireModel->getByMemoire($id);
+		$role = Session::get('role');
+		$currentUserId = Session::get('id_utilisateur');
 
-        // Vérifier si l'utilisateur connecté a déjà liké ce mémoire
-        $likeModel     = new Like();
-        $currentUserId = Session::get('id_utilisateur');
-        $hasLiked      = $likeModel->hasLiked($id, $currentUserId);
+		// Permissions basées sur le rôle
+		if ($memo['statut'] !== 'publie') {
+			// DE et Admin peuvent voir tous les mémoires
+			if ($role === 'de' || $role === 'admin') {
+				// Autoriser
+			}
+			// Professeur peut voir ses propres mémoires
+			elseif ($role === 'professeur' && $memo['id_professeur'] == $currentUserId) {
+				// Autoriser
+			}
+			// Étudiant ne peut voir que les mémoires publiés
+			else {
+				http_response_code(404);
+				require_once ROOT_PATH . '/app/views/shared/404.php';
+				return;
+			}
+		}
 
-        require_once ROOT_PATH . '/app/views/catalogue/detail.php';
-    }
+		// Récupérer les commentaires du mémoire
+		$commentaireModel = new Commentaire();
+		$commentaires     = $commentaireModel->getByMemoire($id);
+
+		// Vérifier si l'utilisateur connecté a déjà liké ce mémoire
+		$likeModel     = new Like();
+		$hasLiked      = $likeModel->hasLiked($id, $currentUserId);
+
+		require_once ROOT_PATH . '/app/views/catalogue/detail.php';
+	}
 }

@@ -57,7 +57,7 @@ ob_start();
                     <h3><i class="fa-solid fa-file-pdf"></i> Lire le mémoire</h3>
                     <p>Consultation sécurisée — téléchargement désactivé</p>
                 </div>
-                <a href="<?= BASE_URL ?>/pdf/<?= $memo['id_memoire'] ?>" class="btn btn-primary" target="_blank">
+                <a href="<?= BASE_URL ?>/pdf/<?= $memo['id_memoire'] ?>?return=catalogue" class="btn btn-primary" target="_blank">
                     <i class="fa-solid fa-book-open-reader"></i>
                     Ouvrir le lecteur
                 </a>

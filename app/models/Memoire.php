@@ -407,4 +407,135 @@ class Memoire {
 		$result = $stmt->fetch();
 		return $result ?: null;
 	}
+
+
+	/**
+	 * Retourne tous les mémoires assignés à un professeur
+	 * Avec filtre optionnel par statut
+	 * Utilisé dans : dashboard et liste professeur
+	 */
+	public function getByProfesseur(int $id_professeur, ?string $statut = null): array {
+		$sql = 'SELECT
+					m.id_memoire,
+					m.titre,
+					m.theme,
+					m.auteur_nom,
+					m.auteur_prenom,
+					m.statut,
+					m.date_soumission,
+					m.date_publication,
+					COALESCE(fa.nom_filiere, fi.nom_filiere) AS filiere,
+					COALESCE(na.libelle, ni.libelle)         AS niveau,
+					COALESCE(ca.nom_centre, ci.nom_centre)   AS centre,
+					COALESCE(aa.libelle, ai.libelle)         AS annee
+				FROM memoire m
+				LEFT JOIN filiere          fa  ON fa.id_filiere           = m.id_filiere_archive
+				LEFT JOIN niveau           na  ON na.id_niveau            = m.id_niveau_archive
+				LEFT JOIN centre           ca  ON ca.id_centre            = m.id_centre_archive
+				LEFT JOIN annee_academique aa  ON aa.id_annee_academique  = m.id_annee_archive
+				LEFT JOIN inscription      ins ON ins.id_inscription      = m.id_inscription
+				LEFT JOIN filiere          fi  ON fi.id_filiere           = ins.id_filiere
+				LEFT JOIN niveau           ni  ON ni.id_niveau            = ins.id_niveau
+				LEFT JOIN centre           ci  ON ci.id_centre            = ins.id_centre
+				LEFT JOIN annee_academique ai  ON ai.id_annee_academique  = ins.id_annee_academique
+				WHERE m.id_professeur = :id_professeur';
+
+		$params = [':id_professeur' => $id_professeur];
+
+		if ($statut !== null) {
+			$sql .= ' AND m.statut = :statut';
+			$params[':statut'] = $statut;
+		}
+
+		$sql .= ' ORDER BY m.date_soumission DESC';
+
+		$stmt = $this->db->prepare($sql);
+		$stmt->execute($params);
+		return $stmt->fetchAll();
+	}
+
+	/**
+	 * Valide un mémoire — passe le statut à 'publie'
+	 * Retourne true si succès
+	 */
+	public function valider(int $id_memoire): bool {
+		$stmt = $this->db->prepare(
+			'UPDATE memoire
+			SET statut           = "publie",
+				date_publication = NOW()
+			WHERE id_memoire = :id_memoire'
+		);
+		return $stmt->execute([':id_memoire' => $id_memoire]);
+	}
+
+	/**
+	 * Refuse un mémoire — passe le statut à 'refuse'
+	 * Retourne true si succès
+	 */
+	public function refuser(int $id_memoire): bool {
+		$stmt = $this->db->prepare(
+			'UPDATE memoire
+			SET statut = "refuse"
+			WHERE id_memoire = :id_memoire'
+		);
+		return $stmt->execute([':id_memoire' => $id_memoire]);
+	}
+	
+	/**
+	 * Retourne le dernier mémoire d'une inscription avec statut 'refuse'
+	 * Utilisé pour permettre la resoumission
+	 */
+	public function getByInscriptionRefused(int $id_inscription): ?array {
+		$stmt = $this->db->prepare(
+			'SELECT * FROM memoire
+			WHERE id_inscription = :id_inscription
+			AND statut = "refuse"
+			ORDER BY date_soumission DESC
+			LIMIT 1'
+		);
+		$stmt->execute([':id_inscription' => $id_inscription]);
+		$result = $stmt->fetch();
+		return $result ?: null;
+	}
+
+	/**
+	 * Update un mémoire existant
+	 * Utilisé pour la resoumission après refus
+	 * Retourne true si succès
+	 */
+	public function update(int $id_memoire, array $data): bool {
+		$stmt = $this->db->prepare(
+			'UPDATE memoire SET
+				titre = :titre,
+				theme = :theme,
+				resume = :resume,
+				fichier_pdf = :fichier_pdf,
+				id_professeur = :id_professeur,
+				directeur_nom = :directeur_nom,
+				date_soumission = NOW(),
+				statut = "en_attente"
+			WHERE id_memoire = :id_memoire'
+		);
+		return $stmt->execute([
+			':titre' => $data['titre'],
+			':theme' => $data['theme'],
+			':resume' => $data['resume'] ?? null,
+			':fichier_pdf' => $data['fichier_pdf'],
+			':id_professeur' => $data['id_professeur'] ?? null,
+			':directeur_nom' => $data['directeur_nom'] ?? null,
+			':id_memoire' => $id_memoire,
+		]);
+	}
+
+	/**
+	 * Retourne l'id_professeur lié à un utilisateur connecté
+	 */
+	public function getIdProfesseurByUser(int $id_utilisateur): ?int {
+		$stmt = $this->db->prepare(
+			'SELECT id_professeur FROM professeur WHERE id_utilisateur = :id'
+		);
+		$stmt->execute([':id' => $id_utilisateur]);
+		$result = $stmt->fetch();
+		return $result ? (int) $result['id_professeur'] : null;
+	}
 }

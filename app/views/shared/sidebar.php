@@ -19,9 +19,10 @@ $menus = [
 		['url' => '/de/referentiel',  'label' => 'Filières / Niveaux / Centres','icon' => 'fa-solid fa-building-columns'],
 	],
     'professeur' => [
-        ['url' => '/professeur/dashboard', 'label' => 'Dashboard',   'icon' => 'fa-solid fa-gauge'],
-        ['url' => '/professeur/memoires',  'label' => 'Mes mémoires','icon' => 'fa-solid fa-inbox'],
-    ],
+		['url' => '/professeur/dashboard', 'label' => 'Dashboard',    'icon' => 'fa-solid fa-gauge'],
+		['url' => '/professeur/memoires',  'label' => 'Mes mémoires', 'icon' => 'fa-solid fa-inbox'],
+		['url' => '/catalogue',            'label' => 'Catalogue',    'icon' => 'fa-solid fa-book-open'],
+	],
     'etudiant' => [
         ['url' => '/etudiant/dashboard',   'label' => 'Accueil',    'icon' => 'fa-solid fa-house'],
         ['url' => '/catalogue',            'label' => 'Catalogue',  'icon' => 'fa-solid fa-book-open'],
