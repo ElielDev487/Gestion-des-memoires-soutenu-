@@ -9,12 +9,20 @@ class Router {
     }
 
     public function dispatch(): void {
-		// Récupère l'URL proprement sans le chemin de base
-		$uri    = $_SERVER['REQUEST_URI'];
-		$base   = '/memoires_platform/public';
-		$url    = trim(str_replace($base, '', strtok($uri, '?')), '/');
-		$method = $_SERVER['REQUEST_METHOD'];
+        	// Récupère l'URL proprement sans le chemin de base de l'application.
+        	$uri = strtok($_SERVER['REQUEST_URI'], '?');
+        	$scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME']);
+        	$base = dirname($scriptName);
+        	$base = $base === '/' || $base === '\\' ? '' : $base;
 
+        	if (strpos($uri, $base) === 0) {
+        		$url = substr($uri, strlen($base));
+        	} else {
+        		$url = $uri;
+        	}
+
+        	$url = trim($url, '/');
+		$method = $_SERVER['REQUEST_METHOD'];
 		if ($url === '') {
 			$url = 'login';
 		}
